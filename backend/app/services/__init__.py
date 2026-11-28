@@ -20,6 +20,7 @@ from app.services.survey_report import SurveyReportService
 from app.services.quality_check import QualityCheckService
 from app.services.equipment_calib import EquipmentCalibService
 from app.services.data_archive import DataArchiveService
+from app.services.container_handover import ContainerHandoverService, ContainerSlotService
 
 SERVICES: dict[str, BaseModuleService] = {
     "project_register": ProjectRegisterService(),
@@ -40,6 +41,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "quality_check": QualityCheckService(),
     "equipment_calib": EquipmentCalibService(),
     "data_archive": DataArchiveService(),
+    # 容器交割账是跨模块台账，挂独立路由，不参与18个标准业务模块统计
+    "container_handover": ContainerHandoverService(),
+    "container_slot": ContainerSlotService(),
 }
 
 

@@ -59,17 +59,24 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        *,
+        values: dict[str, Any] | None = None,
+        remark: str | None = None,
+    ) -> tuple[dict[str, Any] | None, str, dict[str, Any] | None]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
-            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+            return None, f"{self.ENTITY} {entry_id} 不存在或已归档", None
         target = self.ACTION_RULES.get(action)
         if target is None:
-            return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
+            return None, f"动作「{action}」不属于{self.MODULE}可执行范围", None
         entry["status"] = target
         entry["pending"] = target != self.STATUS_ORDER[-1]
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
-        return entry, f"{self.ENTITY}已{action}"
+        return entry, f"{self.ENTITY}已{action}", None
 
     def domain_snapshot(self) -> dict[str, Any]:
         """返回本模块的状态统计与业务对象，供其他模块读取。"""

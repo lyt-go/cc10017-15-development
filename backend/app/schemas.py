@@ -19,6 +19,8 @@ class ActionResult(BaseModel):
     ok: bool
     message: str
     entry: dict[str, Any] | None = None
+    # 领域动作的回执：释放是否完成、托位归属、下一步指引等。
+    details: dict[str, Any] | None = None
 
 
 class EntryPayload(BaseModel):
@@ -29,3 +31,5 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 动作参数，例如借箱的箱位、申请公用托位、归还件数和幂等键。
+    values: dict[str, Any] = Field(default_factory=dict)

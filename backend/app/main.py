@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.cross_module import cross_module_chain, cross_module_summary
 from app.routers import ROUTERS
+from app.services.container_handover import slot_view, unreturned_items
 from app.store import store
 
 app = FastAPI(title="岩土工程勘察数据管理系统", version="1.0.0")
@@ -51,5 +52,25 @@ def get_cross_module_summary() -> dict[str, object]:
 
 # 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
 # 否则固定路径会被动态路径抢先匹配。
+@app.get("/api/container_handover/unreturned")
+def get_unreturned_items(
+    project_id: str = Query(default="", description="按项目编号过滤"),
+    borehole_id: str = Query(default="", description="按钻孔编号过滤"),
+    box_id: str = Query(default="", description="按箱位编号过滤"),
+) -> dict[str, object]:
+    """未返还实物清单：按项目/钻孔/箱位追溯原始取样孔。"""
+    return unreturned_items(project_id, borehole_id, box_id)
+
+
+@app.get("/api/container_handover/slots")
+def get_container_slots(
+    project_id: str = Query(default="", description="按项目编号过滤"),
+    borehole_id: str = Query(default="", description="按钻孔编号过滤"),
+    box_id: str = Query(default="", description="按箱位编号过滤"),
+) -> dict[str, object]:
+    """箱位视图：交割范围限定项目、钻孔、箱位，同号箱不会互相串用。"""
+    return slot_view(project_id, borehole_id, box_id)
+
+
 for module in ROUTERS:
     app.include_router(module.router)
